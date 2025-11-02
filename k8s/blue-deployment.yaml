@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blue-deployment
+  labels:
+    app: blue-green-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: blue-green-app
+      environment: blue
+  template:
+    metadata:
+      labels:
+        app: blue-green-app
+        environment: blue
+    spec:
+      serviceAccountName: jenkins
+      containers:
+      - name: app
+        image: blue-green-app:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 3000
+        env:
+        - name: ENVIRONMENT
+          value: "blue"
+        - name: VERSION
+          value: "1.0"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+
